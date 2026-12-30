@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Person 2 - Inside Store Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .sub { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--accent-2); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .sec-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    button.opt {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button.opt.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent-2); color: #052e16; flex: 1; min-width: 180px; }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat .n { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .stat .l { font-size: 0.78rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Person 2 · Inside Store Tracker</h1>
+        <div class="sub">Tab: <code>Person2_Indoor</code> · Local + Google Sheets Sync</div>
+      </div>
+      <div class="badge"><span class="dot" id="syncDot"></span><span id="syncLabel">Not Configured</span></div>
+    </div>
+
+    <div class="card">
+      <p class="sec-title">၁။ ဘယ်လို Customer မျိုးလဲ</p>
+      <div class="grid" id="customerTypeGrid">
+        <button type="button" class="opt" data-val="ဝယ်ဖို့သီးသန့်လာတယ်">ဝယ်ဖို့သီးသန့်လာတယ်</button>
+        <button type="button" class="opt" data-val="Free ယူရင်း ဆိုင်ထဲကြည့်သွားတယ်">Free ယူရင်း ဆိုင်ထဲကြည့်သွားတယ်</button>
+        <button type="button" class="opt" data-val="Free သီးသန့်လာယူတယ်">Free သီးသန့်လာယူတယ်</button>
+      </div>
+
+      <p class="sec-title" style="margin-top:14px;">၂။ ဘာ Products တွေကို မေးသွားလဲ (Multi-select)</p>
+      <div class="grid" id="productsGrid">
+        <button type="button" class="opt" data-val="Phone">Phone</button>
+        <button type="button" class="opt" data-val="Speaker">Speaker</button>
+        <button type="button" class="opt" data-val="Powerbank">Powerbank</button>
+        <button type="button" class="opt" data-val="Earbuds">Earbuds</button>
+        <button type="button" class="opt" data-val="Cover">Cover</button>
+        <button type="button" class="opt" data-val="Others">Others</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="submitBtn">Save &amp; Sync</button>
+        <button type="button" class="btn btn-sec" id="undoBtn">Undo Last</button>
+        <button type="button" class="btn btn-sec" id="retryBtn">Retry Unsynced</button>
+        <button type="button" class="btn btn-sec" id="csvBtn">Export CSV</button>
+        <button type="button" class="btn btn-danger" id="clearBtn">Clear Local</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="n" id="totalCount">0</div><div class="l">Total Logged</div></div>
+        <div class="stat"><div class="n" id="syncedCount">0</div><div class="l">Synced</div></div>
+        <div class="stat"><div class="n" id="pendingCount">0</div><div class="l">Pending</div></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Customer Type</th><th>Products Asked</th><th>Sync</th></tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // ထည့်ရမယ့် LINE: ကိုယ့် Google Apps Script Web App (/exec) Link ကို ဒီမှာထည့်ပါ
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbygg2pqNjyram-yWTk46fk8sfJj4u1rVMLevvSYw4DUG6qaCJO6u2K6S2zciY4N9xNdAQ/exec';
+
+    const STORAGE_KEY = 'promo_logs_person2_v1';
+    const OVERRIDE_KEY = 'promo_sheet_url_person2';
+
+    let customerType = '';
+    const products = new Set();
+    let logs = loadLogs();
+
+    function getScriptUrl() {
+      const overrideUrl = (localStorage.getItem(OVERRIDE_KEY) || '').trim();
+      if (overrideUrl) return overrideUrl;
+      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE')) {
+        return GOOGLE_SCRIPT_URL.trim();
+      }
+      return '';
+    }
+
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function updateBadge() {
+      const url = getScriptUrl();
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (url) {
+        dot.classList.add('ok');
+        label.textContent = 'Sheets Linked';
+      } else {
+        dot.classList.remove('ok');
+        label.textContent = 'Set GOOGLE_SCRIPT_URL';
+      }
+    }
+
+    document.querySelectorAll('#customerTypeGrid .opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        customerType = btn.dataset.val;
+        document.querySelectorAll('#customerTypeGrid .opt').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('#productsGrid .opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.val;
+        if (products.has(val)) {
+          products.delete(val);
+          btn.classList.remove('active');
+        } else {
+          products.add(val);
+          btn.classList.add('active');
+        }
+      });
+    });
+
+    function resetSelection() {
+      customerType = '';
+      products.clear();
+      document.querySelectorAll('.opt.active').forEach((b) => b.classList.remove('active'));
+    }
+
+    async function pushToSheet(record) {
+      const url = getScriptUrl();
+      if (!url) return false;
+      const payload = {
+        role: 'person2',
+        source: 'person2_indoor',
+        id: record.id,
+        timestamp: record.timestamp,
+        customerType: record.customerType,
+        products: record.products
+      };
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    }
+
+    function render() {
+      updateBadge();
+      const total = logs.length;
+      const synced = logs.filter((r) => r.synced).length;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('syncedCount').textContent = synced;
+      document.getElementById('pendingCount').textContent = total - synced;
+
+      const tbody = document.getElementById('logBody');
+      tbody.innerHTML = logs.slice(0, 25).map((r) => {
+        const t = new Date(r.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `<tr>
+          <td>${t}</td>
+          <td>${r.customerType}</td>
+          <td>${r.products.join(', ') || '-'}</td>
+          <td>${r.synced ? 'Synced' : 'Pending'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', async () => {
+      if (!customerType) {
+        toast('Customer အမျိုးအစားကို အရင်ရွေးပါ');
+        return;
+      }
+      const record = {
+        id: 'p2_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toISOString(),
+        customerType,
+        products: Array.from(products),
+        synced: false
+      };
+      logs.unshift(record);
+      saveLogs();
+      resetSelection();
+      render();
+
+      try {
+        const sent = await pushToSheet(record);
+        if (sent) {
+          record.synced = true;
+          saveLogs();
+          render();
+          toast('Saved & Sent to Person2_Indoor');
+        } else {
+          toast('Saved locally (URL not set)');
+        }
+      } catch {
+        toast('Saved locally (Retry later)');
+      }
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (!logs.length) return;
+      logs.shift();
+      saveLogs();
+      render();
+      toast('Last entry removed');
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', async () => {
+      const pending = logs.filter((r) => !r.synced);
+      if (!pending.length) { toast('No pending records'); return; }
+      for (const r of pending) {
+        try {
+          if (await pushToSheet(r)) r.synced = true;
+        } catch {}
+      }
+      saveLogs();
+      render();
+      toast('Retry finished');
+    });
+
+    document.getElementById('csvBtn').addEventListener('click', () => {
+      const rows = [['Timestamp', 'Customer Type', 'Products Asked', 'Synced', 'ID']];
+      logs.forEach((r) => rows.push([r.timestamp, r.customerType, r.products.join(', '), r.synced, r.id]));
+      const csv = '\uFEFF' + rows.map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'person2_indoor.csv';
+      a.click();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (!confirm('Local data အားလုံး ဖျက်မှာ သေချာလား?')) return;
+      logs = [];
+      saveLogs();
+      render();
+      toast('Local cleared');
+    });
+
+    render();
+  </script>
+</body>
+</html>
